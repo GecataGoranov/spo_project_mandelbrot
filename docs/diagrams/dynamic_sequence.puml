@@ -1,0 +1,19 @@
+@startuml
+title Dynamic Balancing
+
+participant Main
+participant Worker
+participant "Task index\nprotected by mutex" as Index
+database "Result matrix" as Matrix
+
+Main -> Worker : start
+loop while a task is available
+  Worker -> Index : lock and take next task
+  Index --> Worker : stripe index
+  Worker -> Matrix : calculate and write stripe rows
+end
+Worker --> Main : finish
+Main -> Main : join all workers
+
+@enduml
+

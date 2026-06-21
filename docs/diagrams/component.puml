@@ -1,0 +1,18 @@
+@startuml
+title Parallel Mandelbrot - Components
+
+component "Command-line application\nsrc/main.cpp" as cli
+component "Mandelbrot core\nsrc/mandelbrot.cpp" as core
+component "CSV benchmark scripts\nscripts/" as scripts
+database "Result matrix\nstd::vector<int>" as matrix
+file "PPM image" as ppm
+file "CSV measurements" as csv
+
+scripts --> cli : runs experiments
+cli --> core : configuration and strategy
+core --> matrix : writes iteration counts
+cli --> ppm : optional output
+cli --> csv : optional output
+
+@enduml
+

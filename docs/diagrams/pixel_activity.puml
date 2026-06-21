@@ -1,0 +1,14 @@
+@startuml
+title Iterations for One Pixel
+
+start
+:Set z = 0 and iteration = 0;
+while (iteration < maximum\nand |z| <= 2?) is (yes)
+  :z = z * z + c;
+  :iteration = iteration + 1;
+endwhile (no)
+:Store iteration count;
+stop
+
+@enduml
+

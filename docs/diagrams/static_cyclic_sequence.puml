@@ -1,0 +1,18 @@
+@startuml
+title Static Cyclic Balancing
+
+participant Main
+participant "Worker 0" as W0
+participant "Worker 1" as W1
+database "Result matrix" as Matrix
+
+Main -> W0 : start(tasks 0, 2, 4, ...)
+Main -> W1 : start(tasks 1, 3, 5, ...)
+W0 -> Matrix : calculate and write assigned rows
+W1 -> Matrix : calculate and write assigned rows
+W0 --> Main : finish
+W1 --> Main : finish
+Main -> Main : join all workers
+
+@enduml
+
