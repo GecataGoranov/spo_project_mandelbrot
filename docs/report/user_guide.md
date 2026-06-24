@@ -20,36 +20,72 @@
 
 ## 3. Компилация
 
-За функционална проверка може да се използва Debug версия:
+Основният начин за работа с проекта е чрез GNU Make:
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build
-```
-
-За измервания винаги трябва да се използва Release версия:
-
-```bash
-cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
-cmake --build build-release
+make
 ```
 
 Изпълнимият файл е:
 
 ```text
-build-release/src/mandelbrot
+build-make/bin/mandelbrot
+```
+
+За Debug компилация:
+
+```bash
+make debug
+```
+
+Най-използваните цели са:
+
+```bash
+make run ARGS="--help"
+make test
+make performance
+make benchmark
+make plots CSV=results/raw/benchmark_TIMESTAMP.csv
+make image
+make clean
+```
+
+`make benchmark` изпълнява пълната матрица от измервания и е дълга операция.
+
+### 3.0. Алтернативна CMake компилация
+
+CMake файловете остават в проекта за IDE среди и Visual Studio. При нужда може
+да се използва:
+
+```bash
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build
 ```
 
 ### 3.1. Стартиране под Windows
 
-Най-лесният начин за Windows е Visual Studio 2022 или Visual Studio Build Tools.
-При инсталацията трябва да е избран workload-ът:
+Най-лесният Windows вариант, ако целта е да се използва `make`, е WSL. В
+Ubuntu/WSL:
+
+```bash
+sudo apt update
+sudo apt install build-essential make python3 python3-matplotlib imagemagick git
+git clone https://github.com/USER/REPOSITORY.git
+cd "third try mandelbrot"
+make
+make test
+```
+
+За Visual Studio 2022 или Visual Studio Build Tools при инсталацията трябва да е
+избран workload-ът:
 
 ```text
 Desktop development with C++
 ```
 
-Необходими са още Git и CMake.
+Необходими са още Git и CMake. Това е алтернативен вариант за хора, които искат
+да работят директно с Visual Studio.
 
 От **Developer PowerShell for VS 2022**:
 
@@ -144,13 +180,13 @@ Git Bash или MSYS2 могат да са достатъчни за част о
 подразбиране:
 
 ```bash
-./build-release/src/mandelbrot
+./build-make/bin/mandelbrot
 ```
 
 Пример за динамично балансиране с 8 нишки и 16 задачи на нишка:
 
 ```bash
-./build-release/src/mandelbrot \
+./build-make/bin/mandelbrot \
   --mode dynamic \
   --threads 8 \
   --granularity 16 \
@@ -195,7 +231,7 @@ Git Bash или MSYS2 могат да са достатъчни за част о
 PPM файл може да се генерира с:
 
 ```bash
-./build-release/src/mandelbrot \
+./build-make/bin/mandelbrot \
   --mode dynamic \
   --threads 8 \
   --granularity 16 \
@@ -210,7 +246,7 @@ PPM файл може да се генерира с:
 За настройване на динамичното балансиране:
 
 ```bash
-./build-release/src/mandelbrot \
+./build-make/bin/mandelbrot \
   --mode dynamic \
   --threads 4 \
   --granularity 16 \
@@ -228,13 +264,13 @@ PPM файл може да се генерира с:
 ## 8. Автоматични тестове
 
 ```bash
-ctest --test-dir build --output-on-failure
+make test
 ```
 
 По-тежката Release проверка на ускорението се пуска отделно:
 
 ```bash
-./scripts/run_performance_tests.sh
+make performance
 ```
 
 ## 9. Финални измервания
@@ -242,7 +278,7 @@ ctest --test-dir build --output-on-failure
 Пълната матрица за курсовия проект се стартира с:
 
 ```bash
-./scripts/run_benchmarks.sh
+make benchmark
 ```
 
 Скриптът създава:
@@ -253,7 +289,7 @@ ctest --test-dir build --output-on-failure
 Обработването на резултатите и генерирането на SVG графики става с:
 
 ```bash
-./scripts/plot_results.py results/raw/benchmark_TIMESTAMP.csv
+make plots CSV=results/raw/benchmark_TIMESTAMP.csv
 ```
 
 Получават се:

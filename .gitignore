@@ -1,5 +1,7 @@
 /build/
 /build-release/
+/build-make/
+/build-make-debug/
 /cmake-build-*/
 
 /results/raw/*

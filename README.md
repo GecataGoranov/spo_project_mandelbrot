@@ -23,7 +23,36 @@ balanced Mandelbrot set calculations in C++.
 `-- tests/               Automated tests and small fixtures
 ```
 
-## Build
+## Build With Make
+
+```bash
+make
+make run ARGS="--help"
+make test
+```
+
+The executable is created at:
+
+```text
+build-make/bin/mandelbrot
+```
+
+Useful targets:
+
+```bash
+make run ARGS="--mode dynamic --threads 8 --granularity 16 --width 1600 --height 1000 --iterations 512"
+make performance
+make benchmark
+make plots CSV=results/raw/benchmark_20260601_135326.csv
+make image
+make clean
+```
+
+`make benchmark` runs the full measurement matrix. It is intentionally long.
+
+## Optional CMake Build
+
+CMake files are still kept for IDEs and Visual Studio:
 
 ```bash
 cmake -S . -B build
@@ -40,7 +69,19 @@ Install:
 - Visual Studio 2022 or Visual Studio Build Tools with the **Desktop development
   with C++** workload.
 
-From **Developer PowerShell for VS 2022**:
+The easiest Windows path for `make` is WSL. Inside Ubuntu/WSL:
+
+```bash
+sudo apt update
+sudo apt install build-essential make python3 python3-matplotlib imagemagick git
+git clone https://github.com/USER/REPOSITORY.git
+cd "third try mandelbrot"
+make
+make test
+```
+
+If using Visual Studio directly, use CMake from **Developer PowerShell for VS
+2022**:
 
 ```powershell
 git clone https://github.com/USER/REPOSITORY.git
@@ -62,8 +103,8 @@ ctest --test-dir build -C Release --output-on-failure
 The shell-based CLI test is enabled only when CMake finds `bash`, for example
 from Git Bash or MSYS2. Without Bash, the C++ unit/integration tests still run.
 
-For the full benchmark scripts and Linux machine-info collection, use WSL. The
-core executable itself does not require WSL.
+For the full benchmark scripts and Linux machine-info collection, WSL is the
+recommended Windows option. The core executable itself does not require WSL.
 
 ## Implemented Core
 
@@ -83,14 +124,13 @@ The project provides:
 Build a Release version for meaningful timing measurements:
 
 ```bash
-cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
-cmake --build build-release
+make
 ```
 
 Calculate a dynamic version with eight threads:
 
 ```bash
-./build-release/src/mandelbrot \
+./build-make/bin/mandelbrot \
     --mode dynamic \
     --threads 8 \
     --granularity 16 \
@@ -102,7 +142,7 @@ Calculate a dynamic version with eight threads:
 Generate an image and show per-worker statistics:
 
 ```bash
-./build-release/src/mandelbrot \
+./build-make/bin/mandelbrot \
     --mode dynamic \
     --threads 8 \
     --granularity 16 \
@@ -110,14 +150,14 @@ Generate an image and show per-worker statistics:
     --debug-stats
 ```
 
-Use `./build-release/src/mandelbrot --help` for all options.
+Use `./build-make/bin/mandelbrot --help` for all options.
 
 ## Tests
 
 The fast suite contains unit, integration and short timing checks:
 
 ```bash
-ctest --test-dir build --output-on-failure
+make test
 ```
 
 The heavier Release-mode scalability suite compares representative thread
@@ -125,7 +165,7 @@ counts and checks that static cyclic and dynamic balancing achieve a reasonable
 speedup:
 
 ```bash
-./scripts/run_performance_tests.sh
+make performance
 ```
 
 See `tests/README.md` and `benchmarks/README.md` for the covered cases and
@@ -137,7 +177,7 @@ The complete experiment matrix uses three regions, several granularities and
 thread counts up to 32:
 
 ```bash
-./scripts/run_benchmarks.sh
+make benchmark
 ```
 
 This is intentionally a longer run. For a quick smoke check:
@@ -155,7 +195,7 @@ MANDELBROT_GRANULARITIES="1 4" \
 Aggregate the measurements and generate SVG charts:
 
 ```bash
-./scripts/plot_results.py results/raw/benchmark_TIMESTAMP.csv
+make plots CSV=results/raw/benchmark_TIMESTAMP.csv
 ```
 
 The chart script uses Python 3 and Matplotlib.

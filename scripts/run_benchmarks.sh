@@ -22,10 +22,14 @@ read -r -a regions <<<"${MANDELBROT_REGIONS:-full boundary exterior}"
 
 mkdir -p "$(dirname "${output_file}")"
 
-cmake -S "${project_dir}" -B "${build_dir}" -DCMAKE_BUILD_TYPE=Release
-cmake --build "${build_dir}" --target mandelbrot
+if [[ -n "${MANDELBROT_BINARY:-}" ]]; then
+    binary="${MANDELBROT_BINARY}"
+else
+    cmake -S "${project_dir}" -B "${build_dir}" -DCMAKE_BUILD_TYPE=Release
+    cmake --build "${build_dir}" --target mandelbrot
+    binary="${build_dir}/src/mandelbrot"
+fi
 
-binary="${build_dir}/src/mandelbrot"
 "${project_dir}/scripts/collect_machine_info.sh" >"${machine_info_file}"
 
 printf '%s\n' \
