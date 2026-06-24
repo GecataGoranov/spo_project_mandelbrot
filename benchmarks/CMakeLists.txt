@@ -13,12 +13,7 @@ target_link_libraries(mandelbrot_performance_tests
         mandelbrot_core
 )
 
-target_compile_options(mandelbrot_performance_tests
-    PRIVATE
-        -Wall
-        -Wextra
-        -Wpedantic
-)
+mandelbrot_enable_warnings(mandelbrot_performance_tests)
 
 if(BUILD_TESTING AND MANDELBROT_REGISTER_PERFORMANCE_TESTS)
     add_test(
@@ -32,4 +27,3 @@ if(BUILD_TESTING AND MANDELBROT_REGISTER_PERFORMANCE_TESTS)
             TIMEOUT 180
     )
 endif()
-

@@ -31,6 +31,40 @@ cmake --build build
 ctest --test-dir build
 ```
 
+## Windows Quick Start
+
+Install:
+
+- Git;
+- CMake;
+- Visual Studio 2022 or Visual Studio Build Tools with the **Desktop development
+  with C++** workload.
+
+From **Developer PowerShell for VS 2022**:
+
+```powershell
+git clone https://github.com/USER/REPOSITORY.git
+cd "third try mandelbrot"
+
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
+
+.\build\src\Release\mandelbrot.exe --help
+.\build\src\Release\mandelbrot.exe --mode dynamic --threads 8 --granularity 16 --width 1600 --height 1000 --iterations 512
+```
+
+Run the C++ tests:
+
+```powershell
+ctest --test-dir build -C Release --output-on-failure
+```
+
+The shell-based CLI test is enabled only when CMake finds `bash`, for example
+from Git Bash or MSYS2. Without Bash, the C++ unit/integration tests still run.
+
+For the full benchmark scripts and Linux machine-info collection, use WSL. The
+core executable itself does not require WSL.
+
 ## Implemented Core
 
 The project provides:

@@ -14,12 +14,7 @@ target_link_libraries(mandelbrot_core
         Threads::Threads
 )
 
-target_compile_options(mandelbrot_core
-    PRIVATE
-        -Wall
-        -Wextra
-        -Wpedantic
-)
+mandelbrot_enable_warnings(mandelbrot_core)
 
 add_executable(mandelbrot
     main.cpp
@@ -30,9 +25,4 @@ target_link_libraries(mandelbrot
         mandelbrot_core
 )
 
-target_compile_options(mandelbrot
-    PRIVATE
-        -Wall
-        -Wextra
-        -Wpedantic
-)
+mandelbrot_enable_warnings(mandelbrot)

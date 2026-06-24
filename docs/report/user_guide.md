@@ -40,6 +40,104 @@ cmake --build build-release
 build-release/src/mandelbrot
 ```
 
+### 3.1. Стартиране под Windows
+
+Най-лесният начин за Windows е Visual Studio 2022 или Visual Studio Build Tools.
+При инсталацията трябва да е избран workload-ът:
+
+```text
+Desktop development with C++
+```
+
+Необходими са още Git и CMake.
+
+От **Developer PowerShell for VS 2022**:
+
+```powershell
+git clone https://github.com/USER/REPOSITORY.git
+cd "third try mandelbrot"
+
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
+```
+
+При Visual Studio generator-ите CMake създава multi-config проект. Затова при
+стартиране и тестове трябва да се посочи `Release` конфигурацията.
+
+Изпълнимият файл е:
+
+```powershell
+.\build\src\Release\mandelbrot.exe
+```
+
+Пример:
+
+```powershell
+.\build\src\Release\mandelbrot.exe `
+  --mode dynamic `
+  --threads 8 `
+  --granularity 16 `
+  --width 1600 `
+  --height 1000 `
+  --iterations 512
+```
+
+Тестовете се пускат с:
+
+```powershell
+ctest --test-dir build -C Release --output-on-failure
+```
+
+Shell integration тестът за CLI се регистрира само ако CMake намери `bash`.
+Ако човек има Git Bash или MSYS2 в `PATH`, този тест ще се пусне. Ако няма,
+основните C++ тестове пак са достатъчни за проверка на алгоритъма.
+
+### 3.2. Windows с Ninja
+
+Ако е инсталиран Ninja и терминалът вече има активирана MSVC среда, може да се
+използва и едноконфигурационен build:
+
+```powershell
+cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build-release
+.\build-release\src\mandelbrot.exe --help
+```
+
+Този вариант е удобен за хора, които вече работят с Ninja, но Visual Studio
+generator-ът е по-лесен за повечето Windows потребители.
+
+### 3.3. Benchmark скриптове под Windows
+
+Самото C++ приложение работи на Windows. Пълните shell скриптове:
+
+```text
+scripts/run_benchmarks.sh
+scripts/run_performance_tests.sh
+scripts/collect_machine_info.sh
+```
+
+са писани за Bash/Linux среда. За да се възпроизведат финалните измервания едно
+към едно, препоръчителният вариант под Windows е WSL:
+
+```powershell
+wsl --install
+```
+
+След това в Ubuntu/WSL:
+
+```bash
+sudo apt update
+sudo apt install build-essential cmake python3 python3-matplotlib imagemagick
+git clone https://github.com/USER/REPOSITORY.git
+cd "third try mandelbrot"
+./scripts/run_benchmarks.sh
+./scripts/plot_results.py results/raw/benchmark_TIMESTAMP.csv
+```
+
+Git Bash или MSYS2 могат да са достатъчни за част от скриптовете, но
+`collect_machine_info.sh` очаква Linux команди като `lscpu` и `free`. Затова WSL
+е най-безпроблемният вариант за пълната измервателна верига.
+
 ## 4. Основно стартиране
 
 Най-краткото стартиране използва последователния режим и стойностите по
@@ -162,4 +260,3 @@ ctest --test-dir build --output-on-failure
 
 - обобщен CSV файл в `results/processed/`;
 - графики за ускорение и ефективност в `results/plots/`.
-
