@@ -65,8 +65,59 @@ ctest --test-dir build
 
 ### 3.1. Стартиране под Windows
 
-Най-лесният Windows вариант, ако целта е да се използва `make`, е WSL. В
-Ubuntu/WSL:
+Може и без WSL. Най-подходящият вариант за `make` под Windows е MSYS2 с UCRT64
+toolchain.
+
+1. Инсталира се MSYS2 от:
+
+```text
+https://www.msys2.org/
+```
+
+2. Отваря се **MSYS2 UCRT64** терминал.
+
+3. Инсталират се инструментите:
+
+```bash
+pacman -Syu
+pacman -S --needed git make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-python-matplotlib mingw-w64-ucrt-x86_64-imagemagick
+```
+
+4. Клонира се проектът:
+
+```bash
+git clone https://github.com/USER/REPOSITORY.git
+cd "third try mandelbrot"
+```
+
+5. Компилира се и се пускат тестовете:
+
+```bash
+make
+make test
+```
+
+6. Примерно стартиране:
+
+```bash
+make run ARGS="--mode dynamic --threads 8 --granularity 16 --width 1600 --height 1000 --iterations 512"
+```
+
+7. Benchmark и графики:
+
+```bash
+make performance
+make benchmark
+make plots CSV=results/raw/benchmark_TIMESTAMP.csv
+```
+
+При MSYS2 скриптът за машинна информация записва наличните Windows/MSYS2 данни.
+Ако липсват Linux команди като `lscpu` или `free`, се използват fallback-и чрез
+Windows инструменти, когато са налични.
+
+WSL също може да се използва, но вече не е задължителен.
+
+В Ubuntu/WSL командите са:
 
 ```bash
 sudo apt update
@@ -152,27 +203,10 @@ scripts/run_performance_tests.sh
 scripts/collect_machine_info.sh
 ```
 
-са писани за Bash/Linux среда. За да се възпроизведат финалните измервания едно
-към едно, препоръчителният вариант под Windows е WSL:
-
-```powershell
-wsl --install
-```
-
-След това в Ubuntu/WSL:
-
-```bash
-sudo apt update
-sudo apt install build-essential cmake python3 python3-matplotlib imagemagick
-git clone https://github.com/USER/REPOSITORY.git
-cd "third try mandelbrot"
-./scripts/run_benchmarks.sh
-./scripts/plot_results.py results/raw/benchmark_TIMESTAMP.csv
-```
-
-Git Bash или MSYS2 могат да са достатъчни за част от скриптовете, но
-`collect_machine_info.sh` очаква Linux команди като `lscpu` и `free`. Затова WSL
-е най-безпроблемният вариант за пълната измервателна верига.
+са писани за Bash среда. Под Windows препоръчителният вариант без WSL е MSYS2
+UCRT64. Git Bash може да е достатъчен за основното стартиране, но обикновено
+няма пълния MinGW compiler/toolchain и Python пакетите, затова MSYS2 е
+по-надежден.
 
 ## 4. Основно стартиране
 

@@ -31,6 +31,15 @@ make run ARGS="--help"
 make test
 ```
 
+On older Linux servers with GCC 8/early GCC 9, `std::filesystem` may require
+`-lstdc++fs`. The Makefile detects this automatically. If a previous build
+failed with `undefined reference to std::filesystem`, run:
+
+```bash
+make clean
+make
+```
+
 The executable is created at:
 
 ```text
@@ -62,6 +71,42 @@ ctest --test-dir build
 
 ## Windows Quick Start
 
+### Option A: Without WSL, Using MSYS2
+
+Install MSYS2 from <https://www.msys2.org/>.
+
+Open **MSYS2 UCRT64** and install the tools:
+
+```bash
+pacman -Syu
+pacman -S --needed git make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python mingw-w64-ucrt-x86_64-python-matplotlib mingw-w64-ucrt-x86_64-imagemagick
+```
+
+Clone, build and test:
+
+```bash
+git clone https://github.com/USER/REPOSITORY.git
+cd "third try mandelbrot"
+make
+make test
+```
+
+Run:
+
+```bash
+make run ARGS="--mode dynamic --threads 8 --granularity 16 --width 1600 --height 1000 --iterations 512"
+```
+
+The full benchmark scripts also work from MSYS2 UCRT64:
+
+```bash
+make performance
+make benchmark
+make plots CSV=results/raw/benchmark_TIMESTAMP.csv
+```
+
+### Option B: Visual Studio, Without Make
+
 Install:
 
 - Git;
@@ -69,19 +114,7 @@ Install:
 - Visual Studio 2022 or Visual Studio Build Tools with the **Desktop development
   with C++** workload.
 
-The easiest Windows path for `make` is WSL. Inside Ubuntu/WSL:
-
-```bash
-sudo apt update
-sudo apt install build-essential make python3 python3-matplotlib imagemagick git
-git clone https://github.com/USER/REPOSITORY.git
-cd "third try mandelbrot"
-make
-make test
-```
-
-If using Visual Studio directly, use CMake from **Developer PowerShell for VS
-2022**:
+Use CMake from **Developer PowerShell for VS 2022**:
 
 ```powershell
 git clone https://github.com/USER/REPOSITORY.git
@@ -103,8 +136,13 @@ ctest --test-dir build -C Release --output-on-failure
 The shell-based CLI test is enabled only when CMake finds `bash`, for example
 from Git Bash or MSYS2. Without Bash, the C++ unit/integration tests still run.
 
-For the full benchmark scripts and Linux machine-info collection, WSL is the
-recommended Windows option. The core executable itself does not require WSL.
+This builds and runs the C++ application, but the Makefile benchmark workflow is
+intended for MSYS2/MinGW or a Unix-like shell.
+
+### Option C: WSL
+
+WSL is still fine, but it is not required. It is just the closest environment to
+the original Linux measurements.
 
 ## Implemented Core
 

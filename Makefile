@@ -5,10 +5,12 @@ export CCACHE_DISABLE ?= 1
 CPPFLAGS ?= -Iinclude -Itests
 CXXFLAGS ?= -std=c++17 -O2 -DNDEBUG -Wall -Wextra -Wpedantic
 LDFLAGS ?= -pthread
+LDLIBS ?=
 
 APP := $(BUILD_DIR)/bin/mandelbrot
 TESTS := $(BUILD_DIR)/bin/mandelbrot_tests
 PERFORMANCE_TESTS := $(BUILD_DIR)/bin/mandelbrot_performance_tests
+FILESYSTEM_LIBS_FILE := $(BUILD_DIR)/filesystem_libs.mk
 
 CORE_SRC := src/mandelbrot.cpp
 APP_SRC := src/main.cpp
@@ -33,17 +35,30 @@ all: $(APP)
 debug:
 	$(MAKE) BUILD_DIR=build-make-debug CXXFLAGS="-std=c++17 -O0 -g -Wall -Wextra -Wpedantic" all
 
-$(APP): $(CORE_OBJ) $(APP_OBJ)
+$(APP): $(CORE_OBJ) $(APP_OBJ) $(FILESYSTEM_LIBS_FILE)
 	@mkdir -p $(dir $@)
-	$(CXX) $^ $(LDFLAGS) -o $@
+	$(CXX) $(CORE_OBJ) $(APP_OBJ) $(LDFLAGS) $(LDLIBS) $$(cat $(FILESYSTEM_LIBS_FILE)) -o $@
 
-$(TESTS): $(CORE_OBJ) $(TEST_OBJ)
+$(TESTS): $(CORE_OBJ) $(TEST_OBJ) $(FILESYSTEM_LIBS_FILE)
 	@mkdir -p $(dir $@)
-	$(CXX) $^ $(LDFLAGS) -o $@
+	$(CXX) $(CORE_OBJ) $(TEST_OBJ) $(LDFLAGS) $(LDLIBS) $$(cat $(FILESYSTEM_LIBS_FILE)) -o $@
 
-$(PERFORMANCE_TESTS): $(CORE_OBJ) $(PERFORMANCE_OBJ)
+$(PERFORMANCE_TESTS): $(CORE_OBJ) $(PERFORMANCE_OBJ) $(FILESYSTEM_LIBS_FILE)
 	@mkdir -p $(dir $@)
-	$(CXX) $^ $(LDFLAGS) -o $@
+	$(CXX) $(CORE_OBJ) $(PERFORMANCE_OBJ) $(LDFLAGS) $(LDLIBS) $$(cat $(FILESYSTEM_LIBS_FILE)) -o $@
+
+$(FILESYSTEM_LIBS_FILE): Makefile
+	@mkdir -p $(dir $@)
+	@printf '#include <filesystem>\nint main(){std::filesystem::path p{"."}; return p.empty();}\n' > $(BUILD_DIR)/filesystem_check.cpp
+	@if $(CXX) $(CXXFLAGS) $(BUILD_DIR)/filesystem_check.cpp $(LDFLAGS) $(LDLIBS) -o $(BUILD_DIR)/filesystem_check >/dev/null 2>&1; then \
+		printf '%s\n' "" > $@; \
+	elif $(CXX) $(CXXFLAGS) $(BUILD_DIR)/filesystem_check.cpp $(LDFLAGS) $(LDLIBS) -lstdc++fs -o $(BUILD_DIR)/filesystem_check >/dev/null 2>&1; then \
+		printf '%s\n' "-lstdc++fs" > $@; \
+	else \
+		printf '%s\n' "Could not link a C++17 std::filesystem test program." >&2; \
+		printf '%s\n' "Install a newer g++ or provide extra libraries via LDLIBS=..." >&2; \
+		exit 1; \
+	fi
 
 $(BUILD_DIR)/obj/%.o: %.cpp Makefile
 	@mkdir -p $(dir $@)
